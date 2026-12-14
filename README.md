@@ -2,6 +2,8 @@
 
 Explore survey responses from 524 UK and US healthcare professionals about how they use AI at work, how they access it, and what encourages or limits its use.
 
+> **Note:** This is an independent analysis of publicly available survey data. It is not an official dashboard of the original study or its authors.
+
 To compare primary care nurses and doctors, select **Primary care / general practice** under **Additional filters**, choose **Nurse** and **Doctor** under **Professional role**, and set **Compare by** to **Professional role**.
 
 ## Run locally

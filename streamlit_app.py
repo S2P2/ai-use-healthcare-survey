@@ -467,6 +467,10 @@ Interpret groups of fewer than 10 people with care. Participation was voluntary 
             "**Original study**  \n"
             "[Sezgin et al. (2026), *JMIR Formative Research*, e100681](https://doi.org/10.2196/100681)"
         )
+        st.caption(
+            "This dashboard is an independent analysis of publicly available survey data "
+            "and is not affiliated with or endorsed by the original study authors."
+        )
 
 
 def percentage_metric(column, label, count, size, help_text):
