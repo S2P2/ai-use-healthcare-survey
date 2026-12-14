@@ -218,8 +218,7 @@ def chart_axes(width, height):
     return fig, ax, foreground
 
 
-def draw_matrix(values, labels, *, pairs=False, wide=False):
-    width = 12 if wide else 6.1
+def draw_matrix(values, labels, *, pairs=False, width=6.1):
     height = 0.37 * len(values) + 1.65 if pairs else 0.48 * len(values) + 1.5
     fig, ax, _ = chart_axes(width, height)
     dark = st.context.theme.type == "dark"
@@ -253,14 +252,18 @@ def percentage_labels(counts, shares):
     return counts.astype(str) + "\n" + shares.map("{:.1%}".format)
 
 
+MAX_PAIRED_GROUPS = 6
+
+
 def frequency_plot(counts, sizes):
     shares = counts.div(pd.Series(sizes), axis="columns").astype(float)
     if len(counts.columns) >= 3:
         labels = percentage_labels(counts, shares)
-        names = counts.columns.str.wrap(10, break_long_words=False)
+        names = counts.columns.str.replace("/", "/ ").str.wrap(10, break_long_words=False)
         shares.columns = names + [f"\n(n={sizes[name]})" for name in counts]
         shares.index = counts.index.map(axis_label).str.wrap(19)
-        return draw_matrix(shares, labels.to_numpy(), wide=True)
+        width = 8 if len(counts.columns) <= MAX_PAIRED_GROUPS else 12
+        return draw_matrix(shares, labels.to_numpy(), width=width)
 
     # As in the notebook, give Seaborn one row per option and group.
     plot_data = shares.melt(ignore_index=False, var_name="Group", value_name="Share")
@@ -338,7 +341,7 @@ def task_pairs(users):
         show_chart(fig, title, counts.astype("Int64"))
 
 
-def heatmap(title, membership, options, *, wide=False):
+def heatmap(title, membership, options, *, width=6.1):
     st.subheader(title, anchor=False)
     ids = membership.index.intersection(options.index)
     members = membership.loc[ids].astype(int)
@@ -357,7 +360,7 @@ def heatmap(title, membership, options, *, wide=False):
     values.index = names + [f"\n(n={size})" for size in sizes]
     values.columns = counts.columns.map(axis_label).str.wrap(13)
     with plot_lock():
-        fig = draw_matrix(values, labels.to_numpy(), wide=wide)
+        fig = draw_matrix(values, labels.to_numpy(), width=width)
         table = counts.rename(index=lambda name: f"{name} (n={sizes[name]})")
         show_chart(fig, title, table)
 
@@ -509,7 +512,7 @@ def comparison_groups(selected, comparison, options):
 def chart_pair(groups, answers):
     # A group can have respondents but no answers to this question.
     eligible = sum(answers.index.isin(ids).any() for ids in groups.values())
-    if eligible <= 2:
+    if eligible <= MAX_PAIRED_GROUPS:
         return st.columns(2)
     return st.container(), st.container()
 
@@ -521,7 +524,7 @@ def demographics_tab(selected, options, groups):
         (EXPERIENCE, "How much work experience did respondents report?"),
         (SPECIALTY, "Which clinical specialties were represented?"),
     ]
-    columns = st.columns(2) if len(groups) <= 2 else [st.container()]
+    columns = st.columns(2) if len(groups) <= MAX_PAIRED_GROUPS else [st.container()]
     for i, (field, title) in enumerate(questions):
         with columns[i % len(columns)]:
             flags = pd.get_dummies(selected[field]).reindex(columns=options[field], fill_value=False)
@@ -575,7 +578,7 @@ def barriers_tab(barriers, facilitators, groups):
             groups,
             help_text=MULTIPLE,
         )
-    heatmap("What might encourage people who share a barrier?", barriers, included, wide=True)
+    heatmap("What might encourage people who share a barrier?", barriers, included, width=12)
 
 
 def access_tab(access, tasks, groups):
