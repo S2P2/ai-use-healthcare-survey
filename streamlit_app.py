@@ -207,9 +207,9 @@ def axis_label(name):
 
 
 def chart_axes(width, height):
-    # Keep styling local to each figure so sessions can use different themes.
+    # Streamlit can report the wrong theme on first load. Keep labels on an opaque background.
     dark = st.context.theme.type == "dark"
-    background = "none" if dark else "white"
+    background = "#0e1117" if dark else "white"
     foreground = "#f1f3f7" if dark else "black"
     fig = Figure(figsize=(width, height), layout="constrained", facecolor=background)
     ax = fig.subplots()
