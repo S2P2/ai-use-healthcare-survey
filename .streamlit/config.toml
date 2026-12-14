@@ -1,0 +1,5 @@
+[theme]
+paddingTop = "0.25rem"
+
+[theme.sidebar]
+paddingTop = "0.25rem"
